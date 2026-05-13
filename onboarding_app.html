@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小车 · 店长投放助手</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #DCEEFB 0%, #EAF4FC 50%, #FFF4D6 100%);
+    min-height: 100vh;
+    color: #2C5A8E;
+    overflow-x: hidden;
+  }
+
+  /* 手机模拟器 */
+  .device-frame {
+    max-width: 414px;
+    margin: 24px auto;
+    background: #FAFCFE;
+    border-radius: 36px;
+    border: 8px solid #1a1a2e;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(110,170,220,0.25);
+    position: relative;
+    min-height: 820px;
+  }
+
+  .status-bar {
+    padding: 14px 24px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #2C5A8E;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .status-bar::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 22px;
+    background: #1a1a2e;
+    border-radius: 12px;
+  }
+
+  .status-bar .icons {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  /* 页面切换 */
+  .screen {
+    display: none;
+    padding: 12px 0 90px;
+    min-height: 700px;
+    animation: slideIn 0.3s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* 顶栏 */
+  .screen-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .screen-header .back {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .screen-header .back:active {
+    transform: scale(0.92);
+    background: rgba(220,238,251,1);
+  }
+
+  .screen-header .title-area {
+    flex: 1;
+  }
+
+  .screen-header h1 {
+    font-size: 17px;
+    font-weight: 500;
+    color: #2C5A8E;
+  }
+
+  .screen-header .subtitle {
+    font-size: 11px;
+    color: #7AA5CC;
+    margin-top: 2px;
+  }
+
+  .step-progress {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px;
+    margin-bottom: 14px;
+  }
+
+  .step-dot {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: #E8EFF5;
+    transition: all 0.3s;
+  }
+
+  .step-dot.active {
+    background: linear-gradient(90deg, #6FAEDD, #8FC4EA);
+  }
+
+  .step-dot.done {
+    background: #4A9D7F;
+  }
+
+  /* 卡片基础样式 */
+  .content {
+    padding: 0 20px;
+  }
+
+  .hero-card {
+    border-radius: 20px;
+    padding: 32px 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card .deco {
+    position: absolute;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .hero-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+  }
+
+  .feature-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(110,170,220,0.06);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .feature-card:active {
+    transform: scale(0.98);
+  }
+
+  .feature-card.selected {
+    border-color: #6FAEDD;
+    background: linear-gradient(135deg, #DCEEFB, #fff);
+  }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .feature-text p:first-child {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2C5A8E;
+  }
+
+  .feature-text p:last-child {
+    font-size: 11px;
+    color: #7AA5CC;
+    margin-top: 2px;
+  }
+
+  /* 按钮 */
+  .btn-group {
+    position: sticky;
+    bottom: 16px;
+    padding: 12px 20px 0;
+    background: linear-gradient(180deg, transparent, rgba(250,252,254,0.95) 30%);
+    margin-top: 20px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #6FAEDD, #8FC4EA);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(111,174,221,0.3);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .btn-primary:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 8px rgba(111,174,221,0.3);
+  }
+
+  .btn-primary.pink {
+    background: linear-gradient(135deg, #C76B7F, #D17F90);
+    box-shadow: 0 6px 16px rgba(199,107,127,0.3);
+  }
+
+  .btn-primary.green {
+    background: linear-gradient(135deg, #4A9D7F, #6BAF93);
+    box-shadow: 0 6px 16px rgba(74,157,127,0.3);
+  }
+
+  .btn-primary.purple {
+    background: linear-gradient(135deg, #534AB7, #7F77DD);
+    box-shadow: 0 6px 16px rgba(83,74,183,0.3);
+  }
+
+  .btn-primary.gold {
+    background: linear-gradient(135deg, #B8860B, #D4A547);
+    box-shadow: 0 6px 16px rgba(184,134,11,0.3);
+  }
+
+  .btn-primary:disabled {
+    background: #E8EFF5;
+    color: #B0C4D8;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 0.5px solid #C8DDF0;
+    color: #5A8AB8;
+    border-radius: 14px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn-secondary:active {
+    background: #F0F7FD;
+  }
+
+  /* 输入框 */
+  .form-input {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(110,170,220,0.06);
+  }
+
+  .form-input label {
+    display: block;
+    font-size: 11px;
+    color: #7AA5CC;
+    margin-bottom: 6px;
+  }
+
+  .form-input input,
+  .form-input select {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #2C5A8E;
+    font-weight: 500;
+    background: transparent;
+    font-family: inherit;
+  }
+
+  .form-input input::placeholder {
+    color: #B0C4D8;
+    font-weight: 400;
+  }
+
+  .tag-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 12px;
+    padding: 6px 12px;
+    background: #fff;
+    border: 0.5px solid #C8DDF0;
+    color: #7AA5CC;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tag:active { transform: scale(0.96); }
+
+  .tag.selected {
+    background: #DCEEFB;
+    border-color: #6FAEDD;
+    color: #2C5A8E;
+    font-weight: 500;
+  }
+
+  /* 模板卡片 */
+  .template-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(110,170,220,0.06);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .template-card:active { transform: scale(0.98); }
+
+  .template-card.selected {
+    border-color: #C76B7F;
+    background: linear-gradient(135deg, #FFE8E8, #fff);
+  }
+
+  .template-card.featured {
+    background: linear-gradient(135deg, #F8D0DE, #FBDDE7);
+    border-color: #C76B7F;
+  }
+
+  .template-badge {
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    background: #C76B7F;
+    color: #fff;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .template-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .template-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .template-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .template-info .name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2C5A8E;
+  }
+
+  .template-info .meta {
+    font-size: 11px;
+    color: #7AA5CC;
+    margin-top: 3px;
+  }
+
+  /* 套餐 */
+  .pack-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(110,170,220,0.06);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pack-card:active { transform: scale(0.98); }
+
+  .pack-card.selected {
+    border-color: #534AB7;
+    background: linear-gradient(135deg, #EEEDFE, #fff);
+  }
+
+  .pack-card .pack-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #2C5A8E;
+  }
+
+  .pack-card .pack-desc {
+    font-size: 11px;
+    color: #7AA5CC;
+    margin-top: 3px;
+  }
+
+  .pack-card .pack-price {
+    font-size: 18px;
+    font-weight: 500;
+    color: #2C5A8E;
+  }
+
+  .pack-card.selected .pack-price {
+    color: #534AB7;
+  }
+
+  /* Toast 提示 */
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  /* 弹窗 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    max-width: 414px;
+    max-height: 80vh;
+    padding: 20px;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: #E8EFF5;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+
+  /* 底部导航 */
+  .tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    padding: 10px 16px 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    border-top: 0.5px solid #E8EFF5;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #B0C4D8;
+    font-size: 11px;
+    font-family: inherit;
+  }
+
+  .tab-item.active {
+    color: #6FAEDD;
+    font-weight: 500;
+  }
+
+  .tab-item i {
+    font-size: 20px;
+  }
+
+  /* 数据展示 */
+  .stat-card {
+    background: linear-gradient(135deg, #DCEEFB, #FFF4D6);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card .big-number {
+    font-size: 36px;
+    font-weight: 500;
+    color: #2C5A8E;
+    margin: 6px 0;
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: #5A8AB8;
+  }
+
+  .stat-card .change {
+    font-size: 11px;
+    color: #4A9D7F;
+    margin-top: 4px;
+  }
+
+  /* 计数器动画 */
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 入口选择器 */
+  .entry-selector {
+    max-width: 414px;
+    margin: 24px auto;
+    padding: 20px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+  }
+
+  .entry-selector h2 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2C5A8E;
+    margin-bottom: 4px;
+  }
+
+  .entry-selector p {
+    font-size: 12px;
+    color: #7AA5CC;
+    margin-bottom: 14px;
+  }
+
+  .entry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .entry-btn {
+    padding: 12px;
+    background: #fff;
+    border: 0.5px solid #C8DDF0;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #2C5A8E;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+
+  .entry-btn:hover {
+    background: #DCEEFB;
+    transform: translateY(-2px);
+  }
+
+  .entry-btn i {
+    font-size: 18px;
+    color: #6FAEDD;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* 投放预览卡 */
+  .preview-card {
+    background: linear-gradient(135deg, #F8D0DE, #FBDDE7);
+    border-radius: 18px;
+    padding: 24px 16px;
+    text-align: center;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    min-height: 140px;
+  }
+
+  .preview-card .preview-label {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 9px;
+    padding: 2px 8px;
+    background: rgba(255,255,255,0.7);
+    color: #993556;
+    border-radius: 6px;
+  }
+
+  /* 漏斗 */
+  .funnel-row {
+    margin-bottom: 12px;
+  }
+
+  .funnel-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .funnel-bar {
+    height: 26px;
+    border-radius: 8px;
+    transition: width 0.6s ease;
+  }
+
+  /* 设备模式切换 */
+  .mode-tip {
+    text-align: center;
+    margin: 10px auto 16px;
+    font-size: 12px;
+    color: #7AA5CC;
+    max-width: 414px;
+    padding: 0 20px;
+  }
+
+  /* 单个店铺卡 */
+  .store-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(110,170,220,0.06);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .store-card:active { transform: scale(0.98); }
+  .store-card.selected {
+    border-color: #6FAEDD;
+    background: linear-gradient(135deg, #DCEEFB, #fff);
+  }
+  .store-card.recommended {
+    background: linear-gradient(135deg, #FFF4D6, #FFE8B0);
+  }
+</style>
+</head>
+<body>
+
+<!-- 入口选择器 -->
+<div class="entry-selector">
+  <h2>🚀 选择体验入口</h2>
+  <p>从任意场景开始体验完整流程</p>
+
+  <p style="font-size: 11px; color: #5A8AB8; margin-top: 14px; margin-bottom: 8px; font-weight: 500;">主要场景</p>
+  <div class="entry-grid">
+    <button class="entry-btn" onclick="goToScreen('s1-scan')">
+      <i class="ti ti-qrcode"></i>从扫码开始（新用户）
+    </button>
+    <button class="entry-btn" onclick="goToScreen('q1-welcome')">
+      <i class="ti ti-bolt"></i>二次扫码（老用户）
+    </button>
+    <button class="entry-btn" onclick="goToScreen('home')">
+      <i class="ti ti-home"></i>App 主页
+    </button>
+    <button class="entry-btn" onclick="goToScreen('data')">
+      <i class="ti ti-chart-bar"></i>数据看板
+    </button>
+  </div>
+
+  <p style="font-size: 11px; color: #C76B7F; margin-top: 14px; margin-bottom: 8px; font-weight: 500;">异常分支</p>
+  <div class="entry-grid">
+    <button class="entry-btn" onclick="goToScreen('e1-store-not-found')" style="background: linear-gradient(135deg, #FFE8E8, #fff);">
+      <i class="ti ti-mood-confuzed" style="color: #C76B7F;"></i>店铺识别失败
+    </button>
+    <button class="entry-btn" onclick="goToScreen('e2-rejected')" style="background: linear-gradient(135deg, #FFE8E8, #fff);">
+      <i class="ti ti-alert-circle" style="color: #C76B7F;"></i>审核未通过
+    </button>
+    <button class="entry-btn" onclick="goToScreen('e3-pay-failed')" style="background: linear-gradient(135deg, #FFE8E8, #fff);">
+      <i class="ti ti-credit-card-off" style="color: #C76B7F;"></i>支付失败
+    </button>
+    <button class="entry-btn" onclick="goToScreen('e4-sms-recall')" style="background: linear-gradient(135deg, #FFE8E8, #fff);">
+      <i class="ti ti-message" style="color: #C76B7F;"></i>短信召回
+    </button>
+  </div>
+
+  <p style="font-size: 11px; color: #534AB7; margin-top: 14px; margin-bottom: 8px; font-weight: 500;">多店连锁老板</p>
+  <div class="entry-grid">
+    <button class="entry-btn" onclick="goToScreen('m1-identify')" style="background: linear-gradient(135deg, #EEEDFE, #fff);">
+      <i class="ti ti-buildings" style="color: #534AB7;"></i>识别多店老板
+    </button>
+    <button class="entry-btn" onclick="goToScreen('m2-select-stores')" style="background: linear-gradient(135deg, #EEEDFE, #fff);">
+      <i class="ti ti-list-check" style="color: #534AB7;"></i>批量管理选店
+    </button>
+    <button class="entry-btn" onclick="goToScreen('m3-dashboard')" style="background: linear-gradient(135deg, #EEEDFE, #fff);">
+      <i class="ti ti-layout-dashboard" style="color: #534AB7;"></i>多店控制台
+    </button>
+    <button class="entry-btn" onclick="goToScreen('m4-batch-launch')" style="background: linear-gradient(135deg, #EEEDFE, #fff);">
+      <i class="ti ti-rocket" style="color: #534AB7;"></i>批量投放
+    </button>
+  </div>
+</div>
+
+<p class="mode-tip">💡 真实可交互 · 数据是模拟的 · 所有按钮可点击</p>
+
+<!-- 手机设备框 -->
+<div class="device-frame">
+  <div class="status-bar">
+    <span id="time">9:41</span>
+    <span class="icons">
+      <i class="ti ti-signal-4g"></i>
+      <i class="ti ti-wifi"></i>
+      <i class="ti ti-battery-3"></i>
+    </span>
+  </div>
+
+  <!-- ========== 步骤 1：扫码 ========== -->
+  <div class="screen active" id="s1-scan">
+    <div class="screen-header">
+      <div class="back" onclick="goBack()"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>识别成功</h1>
+        <p class="subtitle">小车 #A-2087</p>
+      </div>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #DCEEFB 0%, #FFF4D6 100%);">
+        <div class="deco" style="top: 14px; left: 16px;"><i class="ti ti-sparkles" style="font-size: 18px; color: #6FAEDD;"></i></div>
+        <div class="deco" style="bottom: 16px; right: 16px;"><i class="ti ti-star" style="font-size: 16px; color: #FFD54F;"></i></div>
+        <div class="deco" style="top: 50%; left: 12px;"><i class="ti ti-star" style="font-size: 12px; color: #C76B7F;"></i></div>
+
+        <div class="hero-icon">
+          <i class="ti ti-shopping-cart" style="font-size: 40px; color: #2C5A8E;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #2C5A8E; margin-bottom: 6px;">小车 #A-2087</p>
+        <p style="font-size: 13px; color: #5A8AB8; margin-bottom: 16px;">万象城 · B1 中庭</p>
+        <p style="font-size: 14px; color: #2C5A8E;">这只小车可以帮你卖货 ✨</p>
+      </div>
+
+      <div class="feature-card" onclick="showToast('每天约 8200 人路过')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #DCEEFB, #B6D9F2); color: #2C5A8E;">
+          <i class="ti ti-eye"></i>
+        </div>
+        <div class="feature-text">
+          <p>触达 1000+ 客流</p>
+          <p>商场天然客流</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div class="feature-card" onclick="showToast('从扫码到首次投放完成')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #FFF4D6, #FFE082); color: #6B5008;">
+          <i class="ti ti-bolt"></i>
+        </div>
+        <div class="feature-text">
+          <p>5 分钟开始投放</p>
+          <p>无需注册 · 即时上线</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div class="feature-card" onclick="showToast('500 人流量包仅 ¥ 380')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #F8D0DE, #FBDDE7); color: #993556;">
+          <i class="ti ti-currency-yuan"></i>
+        </div>
+        <div class="feature-text">
+          <p>¥ 380 起 · 按效果付</p>
+          <p>小预算可试</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFE8E8, #FBDDE7); border-radius: 12px; padding: 14px 16px; margin: 14px 0 0; text-align: center;">
+        <p style="font-size: 13px; color: #993556; font-weight: 500;">🎁 新人首单 5 折 + ¥ 200 抵扣</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="goToScreen('s2-detect')">立即开始 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('m1-identify')">🏪 我是连锁老板，管多家店</button>
+      <p style="text-align: center; font-size: 11px; color: #B0C4D8; margin-top: 10px;">3 分钟开店 · 无需注册</p>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 2：店铺识别 ========== -->
+  <div class="screen" id="s2-detect">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s1-scan')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>是这家店吗？</h1>
+        <p class="subtitle">已定位 · 万象城内</p>
+      </div>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #FFF4D6, #FFE8B0); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; gap: 10px; align-items: center;">
+        <i class="ti ti-map-pin" style="font-size: 22px; color: #B8860B;"></i>
+        <div>
+          <p style="font-size: 11px; color: #6B5008;">📍 已自动定位</p>
+          <p style="font-size: 14px; color: #2C5A8E; font-weight: 500; margin-top: 2px;">找到 3 家附近店铺</p>
+        </div>
+      </div>
+
+      <div class="store-card selected" id="store-1" onclick="selectStore(this, '花语茶饮')">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #FAECE7, #F5C4B3); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #993556; font-weight: 500;">花</div>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">花语茶饮</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">L3 · 距小车 80m · 茶饮</p>
+        </div>
+        <i class="ti ti-circle-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+      </div>
+
+      <div class="store-card" onclick="selectStore(this, '奈雪的茶')">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #DCEEFB, #B6D9F2); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #2C5A8E; font-weight: 500;">奈</div>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">奈雪的茶</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">L3 · 距小车 120m · 茶饮</p>
+        </div>
+        <i class="ti ti-circle" style="font-size: 22px; color: #B0C4D8;"></i>
+      </div>
+
+      <div class="store-card" onclick="selectStore(this, '乐乐茶')">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #C5E8D7, #A8DBC1); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #2D7A5F; font-weight: 500;">乐</div>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">乐乐茶</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">L4 · 距小车 200m · 茶饮</p>
+        </div>
+        <i class="ti ti-circle" style="font-size: 22px; color: #B0C4D8;"></i>
+      </div>
+
+      <button class="btn-secondary" style="margin-top: 10px;" onclick="goToScreen('e1-store-not-found')">都不是 · 手动搜索</button>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="goToScreen('s3-info')">下一步 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 3：完善信息 ========== -->
+  <div class="screen" id="s3-info">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s2-detect')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>完善店铺信息</h1>
+        <p class="subtitle">仅需 30 秒</p>
+      </div>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <div class="content">
+      <div class="form-input">
+        <label>店铺名称</label>
+        <input type="text" id="store-name" value="花语茶饮 · 万象城店" placeholder="输入店铺名">
+      </div>
+
+      <div class="form-input">
+        <label>主营品类（可多选）</label>
+        <div class="tag-group" id="category-tags">
+          <span class="tag selected" onclick="toggleTag(this)">茶饮</span>
+          <span class="tag" onclick="toggleTag(this)">轻食</span>
+          <span class="tag" onclick="toggleTag(this)">甜品</span>
+          <span class="tag" onclick="toggleTag(this)">咖啡</span>
+        </div>
+      </div>
+
+      <div class="form-input">
+        <label>联系手机号</label>
+        <input type="tel" id="phone" value="138 8888 8888" placeholder="输入手机号">
+      </div>
+
+      <div style="background: linear-gradient(135deg, #C5E8D7, #A8DBC1); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer;" onclick="showToast('点击上传营业执照')">
+        <i class="ti ti-upload" style="font-size: 22px; color: #2D7A5F;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 13px; color: #1F5742; font-weight: 500;">营业执照</p>
+          <p style="font-size: 11px; color: #2D7A5F; margin-top: 2px;">可选 · 上传后享更高额度</p>
+        </div>
+        <i class="ti ti-chevron-right" style="font-size: 18px; color: #2D7A5F;"></i>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="submitForm()">提交审核 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('e2-rejected')">🧪 模拟审核未通过（测试用）</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 4：审核通过 + 福利 ========== -->
+  <div class="screen" id="s4-approved">
+    <div class="screen-header">
+      <div class="title-area" style="margin-left: 44px;">
+        <h1>欢迎加入</h1>
+        <p class="subtitle">花语茶饮 · 万象城店</p>
+      </div>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #C5E8D7 0%, #DCEEFB 100%);">
+        <div class="deco" style="top: 14px; right: 16px;"><i class="ti ti-sparkles" style="font-size: 18px; color: #4A9D7F;"></i></div>
+        <div class="deco" style="bottom: 16px; left: 16px;"><i class="ti ti-star" style="font-size: 14px; color: #6FAEDD;"></i></div>
+
+        <div class="hero-icon">
+          <i class="ti ti-check" style="font-size: 44px; color: #4A9D7F;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #1F5742; margin-bottom: 6px;">通过啦 🎉</p>
+        <p style="font-size: 12px; color: #2D7A5F;">符合茶饮品类入驻标准</p>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFF4D6 0%, #FFE082 50%, #F8D0DE 100%); border-radius: 18px; padding: 22px; text-align: center; margin-bottom: 14px; position: relative; overflow: hidden;">
+        <div class="deco" style="top: 12px; left: 14px;"><i class="ti ti-sparkles" style="font-size: 14px; color: #C76B7F;"></i></div>
+        <div class="deco" style="bottom: 14px; right: 14px;"><i class="ti ti-star" style="font-size: 14px; color: #B8860B;"></i></div>
+
+        <i class="ti ti-gift" style="font-size: 44px; color: #C76B7F;"></i>
+        <p style="margin: 10px 0 6px; font-size: 12px; color: #993556;">新人专享福利</p>
+        <p style="margin: 0 0 8px; font-size: 36px; font-weight: 500; color: #4A1B0C;">¥ 200</p>
+        <p style="font-size: 11px; color: #993556;">投放抵扣金 · 7 天有效</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <p style="font-size: 12px; color: #7AA5CC; margin-bottom: 8px;">额外特权 🎁</p>
+        <div style="font-size: 12px; color: #2C5A8E; line-height: 2;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <i class="ti ti-check" style="font-size: 14px; color: #4A9D7F;"></i>首单免审核
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <i class="ti ti-check" style="font-size: 14px; color: #4A9D7F;"></i>AI 素材生成 ×5 次
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <i class="ti ti-check" style="font-size: 14px; color: #4A9D7F;"></i>专属顾问 1v1
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary pink" onclick="goToScreen('s5-template')">立即领取 + 开始投放 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 5：选模板 ========== -->
+  <div class="screen" id="s5-template">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s4-approved')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>选一个模板</h1>
+        <p class="subtitle">茶饮品类 · 智能推荐</p>
+      </div>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #DCEEFB, #FFF4D6); border-radius: 12px; padding: 10px 14px; display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+        <i class="ti ti-bulb" style="font-size: 16px; color: #6FAEDD;"></i>
+        <p style="font-size: 12px; color: #2C5A8E;">基于茶饮品类 · 推荐 3 个</p>
+      </div>
+
+      <div class="template-card featured" onclick="selectTemplate(this, '七夕双杯')">
+        <div class="template-badge">最热 ❤️</div>
+        <div class="template-row">
+          <div class="template-thumb" style="background: #fff;">
+            <i class="ti ti-heart" style="font-size: 26px; color: #C76B7F;"></i>
+          </div>
+          <div class="template-info">
+            <p class="name" style="color: #993556;">七夕双杯</p>
+            <p class="meta" style="color: #C76B7F;">240 家店 · CTR 11.8%</p>
+          </div>
+          <i class="ti ti-circle-check-filled" style="font-size: 22px; color: #C76B7F;"></i>
+        </div>
+      </div>
+
+      <div class="template-card" onclick="selectTemplate(this, '扭蛋抽奖')">
+        <div class="template-row">
+          <div class="template-thumb" style="background: linear-gradient(135deg, #DCEEFB, #B6D9F2);">
+            <i class="ti ti-device-gamepad-2" style="font-size: 26px; color: #2C5A8E;"></i>
+          </div>
+          <div class="template-info">
+            <p class="name">扭蛋抽奖</p>
+            <p class="meta">游戏 · CTR 8.1% · 高互动</p>
+          </div>
+          <i class="ti ti-circle" style="font-size: 22px; color: #B0C4D8;"></i>
+        </div>
+      </div>
+
+      <div class="template-card" onclick="selectTemplate(this, '新品预告')">
+        <div class="template-row">
+          <div class="template-thumb" style="background: linear-gradient(135deg, #C5E8D7, #A8DBC1);">
+            <i class="ti ti-cup" style="font-size: 26px; color: #2D7A5F;"></i>
+          </div>
+          <div class="template-info">
+            <p class="name">新品预告</p>
+            <p class="meta">视频 · CTR 10.2% · 沉浸感</p>
+          </div>
+          <i class="ti ti-circle" style="font-size: 22px; color: #B0C4D8;"></i>
+        </div>
+      </div>
+
+      <button class="btn-secondary" onclick="showToast('查看更多 9 个模板')">查看更多模板 ↓</button>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary pink" onclick="goToScreen('s6-edit')">使用模板 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 6：微调素材 ========== -->
+  <div class="screen" id="s6-edit">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s5-template')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>微调素材</h1>
+        <p class="subtitle" id="edit-subtitle">七夕双杯模板</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="preview-card" id="preview-card">
+        <div class="preview-label">实时预览</div>
+        <p style="font-size: 16px; font-weight: 500; color: #4A1B0C; margin-bottom: 6px;" id="preview-title">花语茶饮七夕</p>
+        <p style="font-size: 13px; color: #993556; margin-bottom: 6px;" id="preview-slogan">一杯给你 一杯给 TA</p>
+        <p style="font-size: 12px; color: #993556;" id="preview-product">情侣套餐 ¥ 28</p>
+      </div>
+
+      <div class="form-input" onclick="openModal('product')" style="cursor: pointer;">
+        <label>商品 <span style="color: #B0C4D8;">· 点击修改</span></label>
+        <p style="font-size: 14px; color: #2C5A8E; font-weight: 500;" id="product-display">情侣双杯套餐</p>
+      </div>
+
+      <div class="form-input" onclick="openModal('price')" style="cursor: pointer;">
+        <label>价格 <span style="color: #B0C4D8;">· 点击修改</span></label>
+        <p style="font-size: 14px; color: #2C5A8E; font-weight: 500;" id="price-display">¥ 28 <span style="font-size: 12px; color: #B0C4D8;">(原 ¥ 38)</span></p>
+      </div>
+
+      <div class="form-input" onclick="openModal('slogan')" style="cursor: pointer;">
+        <label>文案 <span style="color: #B0C4D8;">· 3 选 1</span></label>
+        <p style="font-size: 14px; color: #2C5A8E; font-weight: 500;" id="slogan-display">一杯给你 一杯给 TA</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary pink" onclick="goToScreen('s7-pack')">下一步 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 7：选流量包 ========== -->
+  <div class="screen" id="s7-pack">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s6-edit')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>选择流量包</h1>
+        <p class="subtitle">茶饮品类 · 推荐 500 人</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #EEEDFE, #CECBF6); border-radius: 12px; padding: 10px 14px; display: flex; gap: 8px; align-items: center; margin-bottom: 14px;">
+        <i class="ti ti-bulb" style="font-size: 16px; color: #534AB7;"></i>
+        <p style="font-size: 12px; color: #26215C;">基于历史数据 · 推荐 500 人包</p>
+      </div>
+
+      <div class="pack-card selected" data-price="380" data-num="500" onclick="selectPack(this)">
+        <div>
+          <p class="pack-name">500 人 <span style="font-size: 10px; padding: 2px 6px; background: #534AB7; color: #fff; border-radius: 4px; margin-left: 4px;">推荐</span></p>
+          <p class="pack-desc">预计 30 人扫码 · 转化 8 单</p>
+        </div>
+        <p class="pack-price">¥ 380</p>
+      </div>
+
+      <div class="pack-card" data-price="680" data-num="1000" onclick="selectPack(this)">
+        <div>
+          <p class="pack-name">1000 人</p>
+          <p class="pack-desc">预计 65 人扫码 · 转化 18 单</p>
+        </div>
+        <p class="pack-price">¥ 680</p>
+      </div>
+
+      <div class="pack-card" data-price="1200" data-num="2000" onclick="selectPack(this)">
+        <div>
+          <p class="pack-name">2000 人</p>
+          <p class="pack-desc">预计 140 人扫码 · 转化 40 单</p>
+        </div>
+        <p class="pack-price">¥ 1,200</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px 16px; margin-top: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <p style="font-size: 12px; color: #7AA5CC; margin-bottom: 8px;">预计效果</p>
+        <div style="display: flex; justify-content: space-around; text-align: center;">
+          <div>
+            <p style="font-size: 11px; color: #7AA5CC;">触达</p>
+            <p style="font-size: 18px; font-weight: 500; color: #2C5A8E;" id="reach-num">500</p>
+          </div>
+          <div>
+            <p style="font-size: 11px; color: #7AA5CC;">扫码</p>
+            <p style="font-size: 18px; font-weight: 500; color: #C76B7F;">~ 30</p>
+          </div>
+          <div>
+            <p style="font-size: 11px; color: #7AA5CC;">ROI</p>
+            <p style="font-size: 18px; font-weight: 500; color: #4A9D7F;">3.2x</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary purple" onclick="goToScreen('s8-pay')">下一步 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 8：支付 ========== -->
+  <div class="screen" id="s8-pay">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s7-pack')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>确认支付</h1>
+        <p class="subtitle">最后一步</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(110,170,220,0.08);">
+        <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 14px;">订单详情</p>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #7AA5CC;">500 人流量包</span>
+          <span style="font-size: 13px; color: #2C5A8E;">¥ 380</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 0.5px solid #F0F7FD;">
+          <span style="font-size: 12px; color: #7AA5CC;">小车 A-2087 · B1 中庭</span>
+          <span style="font-size: 12px; color: #5A8AB8;">7 天内投放</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #C76B7F;">新人 5 折</span>
+          <span style="font-size: 13px; color: #C76B7F;">-¥ 190</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+          <span style="font-size: 12px; color: #C76B7F;">新人福利抵扣</span>
+          <span style="font-size: 13px; color: #C76B7F;">-¥ 100</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 0.5px solid #F0F7FD; align-items: center;">
+          <span style="font-size: 14px; font-weight: 500; color: #2C5A8E;">实付</span>
+          <span style="font-size: 26px; font-weight: 500; color: #C76B7F;">¥ 90</span>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px 18px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <p style="font-size: 12px; color: #7AA5CC; margin-bottom: 12px;">支付方式</p>
+        <div class="pay-option selected" onclick="selectPay(this, 'wechat')" style="display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer;">
+          <div style="width: 22px; height: 22px; border: 2px solid #4A9D7F; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #4A9D7F;"></div>
+          </div>
+          <i class="ti ti-brand-wechat" style="font-size: 20px; color: #4A9D7F;"></i>
+          <span style="font-size: 14px; color: #2C5A8E; flex: 1;">微信支付</span>
+          <span style="font-size: 11px; color: #4A9D7F;">推荐</span>
+        </div>
+        <div class="pay-option" onclick="selectPay(this, 'alipay')" style="display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer;">
+          <div style="width: 22px; height: 22px; border: 1.5px solid #B0C4D8; border-radius: 50%;"></div>
+          <i class="ti ti-brand-alipay" style="font-size: 20px; color: #6FAEDD;"></i>
+          <span style="font-size: 14px; color: #2C5A8E;">支付宝</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary green" onclick="processPay()">确认支付 ¥ 90 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('e3-pay-failed')">🧪 模拟支付失败（测试用）</button>
+    </div>
+  </div>
+
+  <!-- ========== 步骤 9：投放成功 ========== -->
+  <div class="screen" id="s9-success">
+    <div class="screen-header">
+      <div class="title-area" style="margin-left: 0; text-align: center; padding-left: 44px;">
+        <h1>投放已启动</h1>
+        <p class="subtitle">5 分钟后开始触达</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #C5E8D7 0%, #DCEEFB 60%, #FFF4D6 100%);">
+        <div class="deco" style="top: 14px; left: 16px;"><i class="ti ti-star" style="font-size: 16px; color: #4A9D7F;"></i></div>
+        <div class="deco" style="bottom: 16px; right: 16px;"><i class="ti ti-sparkles" style="font-size: 18px; color: #6FAEDD;"></i></div>
+        <div class="deco" style="top: 40px; right: 26px;"><i class="ti ti-star" style="font-size: 12px; color: #FFD54F;"></i></div>
+
+        <div class="hero-icon">
+          <i class="ti ti-rocket" style="font-size: 40px; color: #4A9D7F;"></i>
+        </div>
+        <p style="font-size: 20px; font-weight: 500; color: #1F5742; margin-bottom: 6px;">投放已启动 🎉</p>
+        <p style="font-size: 12px; color: #2D7A5F;">5 分钟后开始触达 · 实时更新数据</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(110,170,220,0.08); margin-bottom: 14px;">
+        <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 12px;">预期效果</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <div style="text-align: center; padding: 12px 6px; background: #DCEEFB; border-radius: 10px;">
+            <p style="font-size: 10px; color: #5A8AB8;">预计触达</p>
+            <p style="font-size: 18px; font-weight: 500; color: #2C5A8E; margin-top: 4px;">500</p>
+            <p style="font-size: 10px; color: #7AA5CC;">人</p>
+          </div>
+          <div style="text-align: center; padding: 12px 6px; background: #FFE8E8; border-radius: 10px;">
+            <p style="font-size: 10px; color: #C76B7F;">预计扫码</p>
+            <p style="font-size: 18px; font-weight: 500; color: #993556; margin-top: 4px;">~ 30</p>
+            <p style="font-size: 10px; color: #C76B7F;">人</p>
+          </div>
+          <div style="text-align: center; padding: 12px 6px; background: #C5E8D7; border-radius: 10px;">
+            <p style="font-size: 10px; color: #2D7A5F;">预计 ROI</p>
+            <p style="font-size: 18px; font-weight: 500; color: #1F5742; margin-top: 4px;">3.2x</p>
+            <p style="font-size: 10px; color: #2D7A5F;">+</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFF4D6, #FFE082); border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: center;">
+        <i class="ti ti-device-mobile" style="font-size: 24px; color: #B8860B;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 13px; font-weight: 500; color: #6B5008;">下载 App · 持续跟踪</p>
+          <p style="font-size: 11px; color: #8B6914; margin-top: 2px;">送 ¥ 50 额外抵扣金</p>
+        </div>
+        <button style="padding: 8px 14px; background: #fff; color: #6B5008; border: none; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;" onclick="goToScreen('home')">立即看</button>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary gold" onclick="goToScreen('home')">进入主页 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('data')">查看数据看板</button>
+    </div>
+  </div>
+
+  <!-- ========== App 主页 ========== -->
+  <div class="screen" id="home">
+    <div class="screen-header" style="padding-top: 8px;">
+      <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #FAECE7, #F5C4B3); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #993556; font-weight: 500;">花</div>
+      <div class="title-area">
+        <h1>花语茶饮 · 王琳</h1>
+        <p class="subtitle">万象城店</p>
+      </div>
+      <div style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; position: relative;">
+        <i class="ti ti-bell" style="font-size: 22px; color: #5A8AB8;"></i>
+        <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #C76B7F; border-radius: 50%;"></span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stat-card">
+        <div class="deco" style="top: 12px; right: 14px;"><i class="ti ti-star" style="font-size: 20px; color: rgba(184,134,11,0.4);"></i></div>
+        <p class="label">本月投放</p>
+        <p class="big-number">¥ <span id="month-spent">2,720</span></p>
+        <p style="font-size: 12px; color: #5A8AB8;">/ ¥ 5,000 月预算</p>
+        <div style="height: 6px; background: rgba(255,255,255,0.5); border-radius: 3px; margin-top: 12px; overflow: hidden;">
+          <div style="width: 54%; height: 100%; background: linear-gradient(90deg, #6FAEDD, #8FC4EA); border-radius: 3px;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 12px;">
+          <div>
+            <p style="font-size: 10px; color: #7AA5CC;">扫码</p>
+            <p style="font-size: 16px; font-weight: 500; color: #2C5A8E; margin-top: 2px;">324</p>
+          </div>
+          <div>
+            <p style="font-size: 10px; color: #7AA5CC;">核销</p>
+            <p style="font-size: 16px; font-weight: 500; color: #2C5A8E; margin-top: 2px;">87</p>
+          </div>
+          <div>
+            <p style="font-size: 10px; color: #7AA5CC;">成交</p>
+            <p style="font-size: 16px; font-weight: 500; color: #4A9D7F; margin-top: 2px;">52</p>
+          </div>
+          <div>
+            <p style="font-size: 10px; color: #7AA5CC;">ROI</p>
+            <p style="font-size: 16px; font-weight: 500; color: #4A9D7F; margin-top: 2px;">3.8x</p>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">附近的小车</p>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <span style="font-size: 14px; font-weight: 500; color: #2C5A8E;">小车 A-2087</span>
+          <span style="font-size: 10px; padding: 2px 8px; background: #C5E8D7; color: #2D7A5F; border-radius: 8px;">投放中</span>
+          <span style="flex: 1;"></span>
+          <span style="font-size: 11px; color: #7AA5CC;">B1 中庭</span>
+        </div>
+        <p style="font-size: 12px; color: #5A8AB8; margin-bottom: 12px;">今日预算 ¥ 380 · 已触达 412 人 · CTR 7.8%</p>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" style="flex: 1; margin: 0;" onclick="goToScreen('data')">查看数据</button>
+          <button class="btn-primary" style="flex: 1; padding: 10px;" onclick="goToScreen('s7-pack')">续投 ↗</button>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <span style="font-size: 14px; font-weight: 500; color: #2C5A8E;">小车 A-2103</span>
+          <span style="font-size: 10px; padding: 2px 8px; background: #F0F7FD; color: #5A8AB8; border-radius: 8px;">空闲</span>
+          <span style="flex: 1;"></span>
+          <span style="font-size: 11px; color: #7AA5CC;">L2 美食广场</span>
+        </div>
+        <p style="font-size: 12px; color: #5A8AB8; margin-bottom: 12px;">推荐：500 人包 ¥ 380 · 餐饮快消优选</p>
+        <button class="btn-primary pink" style="width: 100%; padding: 10px;" onclick="goToScreen('s7-pack')">立即投放 ↗</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-item active" onclick="goToScreen('home')"><i class="ti ti-home"></i>首页</button>
+      <button class="tab-item" onclick="goToScreen('material')"><i class="ti ti-folder"></i>素材库</button>
+      <button class="tab-item" onclick="goToScreen('data')"><i class="ti ti-chart-bar"></i>数据</button>
+      <button class="tab-item" onclick="goToScreen('profile')"><i class="ti ti-user"></i>我的</button>
+    </div>
+  </div>
+
+  <!-- ========== 数据看板 ========== -->
+  <div class="screen" id="data">
+    <div class="screen-header">
+      <div class="title-area" style="margin-left: 44px;">
+        <h1>数据看板</h1>
+        <p class="subtitle">2026 年 5 月</p>
+      </div>
+      <button style="padding: 6px 14px; background: #fff; border: 0.5px solid #C8DDF0; color: #5A8AB8; border-radius: 14px; font-size: 12px; cursor: pointer; font-family: inherit;">本月 ▾</button>
+    </div>
+
+    <div class="content">
+      <div class="stat-card" style="background: linear-gradient(135deg, #DCEEFB 0%, #FFF4D6 100%);">
+        <div class="deco" style="top: 12px; right: 14px;"><i class="ti ti-star" style="font-size: 26px; color: rgba(184,134,11,0.4);"></i></div>
+        <p class="label" style="color: #5A8AB8;">本月 ROI</p>
+        <p class="big-number" style="color: #2C5A8E;">3.8<span style="font-size: 20px;">x</span></p>
+        <p style="font-size: 12px; color: #5A8AB8;">花 ¥ 2,720 · 带来 ¥ 10,336 销售</p>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">转化漏斗</p>
+
+      <div class="funnel-row">
+        <div class="funnel-header">
+          <span style="color: #5A8AB8;">触达</span>
+          <span style="color: #2C5A8E; font-weight: 500;">4,150</span>
+        </div>
+        <div class="funnel-bar" style="background: linear-gradient(90deg, #6FAEDD, #8FC4EA); width: 100%;"></div>
+      </div>
+
+      <div class="funnel-row">
+        <div class="funnel-header">
+          <span style="color: #5A8AB8;">扫码 · 7.8%</span>
+          <span style="color: #2C5A8E; font-weight: 500;">324</span>
+        </div>
+        <div class="funnel-bar" style="background: linear-gradient(90deg, #8FC4EA, #B6D9F2); width: 33%;"></div>
+      </div>
+
+      <div class="funnel-row">
+        <div class="funnel-header">
+          <span style="color: #5A8AB8;">领券 · 57.4%</span>
+          <span style="color: #2C5A8E; font-weight: 500;">186</span>
+        </div>
+        <div class="funnel-bar" style="background: linear-gradient(90deg, #F8D0DE, #FBDDE7); width: 19%;"></div>
+      </div>
+
+      <div class="funnel-row">
+        <div class="funnel-header">
+          <span style="color: #5A8AB8;">到店 · 46.8%</span>
+          <span style="color: #2C5A8E; font-weight: 500;">87</span>
+        </div>
+        <div class="funnel-bar" style="background: linear-gradient(90deg, #FFE082, #FFF4D6); width: 9%;"></div>
+      </div>
+
+      <div class="funnel-row" style="margin-bottom: 16px;">
+        <div class="funnel-header">
+          <span style="color: #5A8AB8;">成交 · 59.8%</span>
+          <span style="color: #2C5A8E; font-weight: 500;">52</span>
+        </div>
+        <div class="funnel-bar" style="background: linear-gradient(90deg, #C5E8D7, #A8DBC1); width: 6%;"></div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #DCEEFB, #C5E8D7); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px;">
+        <i class="ti ti-bulb" style="font-size: 22px; color: #4A9D7F;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 12px; font-weight: 500; color: #2C5A8E;">系统建议</p>
+          <p style="font-size: 11px; color: #5A8AB8; margin: 4px 0 10px; line-height: 1.6;">"领券到核销"率仅 47%，建议优化券面值或加门店导航</p>
+          <button style="padding: 6px 12px; background: #fff; color: #4A9D7F; border: none; border-radius: 6px; font-size: 11px; font-weight: 500; cursor: pointer; font-family: inherit;" onclick="showToast('已为你生成优化建议')">立即优化 ↗</button>
+        </div>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">小车贡献排行</p>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06); margin-bottom: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #FFE082, #FFD54F); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #8B6914; font-weight: 500;">1</div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; color: #2C5A8E;">小车 A-2087 · B1 中庭</p>
+            <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">扫码 142 · 成交 26</p>
+          </div>
+          <span style="font-size: 13px; font-weight: 500; color: #4A9D7F;">ROI 4.6x</span>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 28px; height: 28px; border-radius: 50%; background: #DCEEFB; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5A8AB8; font-weight: 500;">2</div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; color: #2C5A8E;">小车 A-2103 · L2 美食广场</p>
+            <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">扫码 108 · 成交 18</p>
+          </div>
+          <span style="font-size: 13px; font-weight: 500; color: #4A9D7F;">ROI 3.6x</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-item" onclick="goToScreen('home')"><i class="ti ti-home"></i>首页</button>
+      <button class="tab-item" onclick="goToScreen('material')"><i class="ti ti-folder"></i>素材库</button>
+      <button class="tab-item active"><i class="ti ti-chart-bar"></i>数据</button>
+      <button class="tab-item" onclick="goToScreen('profile')"><i class="ti ti-user"></i>我的</button>
+    </div>
+  </div>
+
+  <!-- ========== 素材库 ========== -->
+  <div class="screen" id="material">
+    <div class="screen-header">
+      <div class="title-area" style="margin-left: 44px;">
+        <h1>素材库</h1>
+        <p class="subtitle">24 个素材 · 8 个在投</p>
+      </div>
+      <i class="ti ti-search" style="font-size: 22px; color: #5A8AB8; cursor: pointer;" onclick="showToast('搜索素材')"></i>
+    </div>
+
+    <div class="content">
+      <p style="font-size: 12px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">+ 创建新素材</p>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px;">
+        <button style="padding: 14px 6px; background: linear-gradient(135deg, #DCEEFB, #B6D9F2); border: none; border-radius: 12px; text-align: center; cursor: pointer; font-family: inherit;" onclick="goToScreen('s5-template')">
+          <i class="ti ti-stars" style="font-size: 22px; color: #2C5A8E;"></i>
+          <p style="font-size: 10px; font-weight: 500; color: #2C5A8E; margin-top: 4px;">系统推荐</p>
+        </button>
+        <button style="padding: 14px 6px; background: linear-gradient(135deg, #FFE8E8, #FBDDE7); border: none; border-radius: 12px; text-align: center; cursor: pointer; font-family: inherit;" onclick="showToast('打开同行案例库')">
+          <i class="ti ti-trending-up" style="font-size: 22px; color: #C76B7F;"></i>
+          <p style="font-size: 10px; font-weight: 500; color: #993556; margin-top: 4px;">同行案例</p>
+        </button>
+        <button style="padding: 14px 6px; background: linear-gradient(135deg, #FFF4D6, #FFE082); border: none; border-radius: 12px; text-align: center; cursor: pointer; font-family: inherit;" onclick="showToast('AI 生成素材')">
+          <i class="ti ti-sparkles" style="font-size: 22px; color: #B8860B;"></i>
+          <p style="font-size: 10px; font-weight: 500; color: #6B5008; margin-top: 4px;">AI 生成</p>
+        </button>
+        <button style="padding: 14px 6px; background: linear-gradient(135deg, #C5E8D7, #A8DBC1); border: none; border-radius: 12px; text-align: center; cursor: pointer; font-family: inherit;" onclick="showToast('上传自有素材')">
+          <i class="ti ti-cloud-upload" style="font-size: 22px; color: #2D7A5F;"></i>
+          <p style="font-size: 10px; font-weight: 500; color: #1F5742; margin-top: 4px;">上传</p>
+        </button>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFF4D6, #FFE8B0); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: #FFE082; display: flex; align-items: center; justify-content: center;">
+          <i class="ti ti-star" style="font-size: 22px; color: #B8860B;"></i>
+        </div>
+        <div style="flex: 1;">
+          <p style="font-size: 12px; font-weight: 500; color: #8B6914;">本月效果王</p>
+          <p style="font-size: 11px; color: #A6831F; margin-top: 2px;">"夏日新品 + 半价" · CTR 12.4%</p>
+        </div>
+        <button style="padding: 6px 12px; background: #fff; color: #8B6914; border: none; border-radius: 6px; font-size: 11px; font-weight: 500; cursor: pointer; font-family: inherit;" onclick="goToScreen('s7-pack')">续投</button>
+      </div>
+
+      <p style="font-size: 12px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">我的素材</p>
+
+      <div style="display: flex; gap: 10px; padding: 12px; background: #fff; border-radius: 12px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(110,170,220,0.06);">
+        <div style="width: 56px; height: 56px; border-radius: 10px; background: linear-gradient(135deg, #FFE8B0, #FFD3A8); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i class="ti ti-photo" style="font-size: 22px; color: #B8860B;"></i>
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 13px; font-weight: 500; color: #2C5A8E;">夏日新品海报</span>
+            <span style="font-size: 9px; padding: 1px 6px; border-radius: 6px; background: #DCEEFB; color: #2C5A8E;">图文</span>
+          </div>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 4px;">投放 8 次 · CTR <strong style="color: #4A9D7F;">12.4%</strong> · 转化 87 单</p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; padding: 12px; background: #fff; border-radius: 12px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(110,170,220,0.06);">
+        <div style="width: 56px; height: 56px; border-radius: 10px; background: linear-gradient(135deg, #DCEEFB, #B6D9F2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i class="ti ti-player-play" style="font-size: 22px; color: #2C5A8E;"></i>
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 13px; font-weight: 500; color: #2C5A8E;">招牌奶茶制作</span>
+            <span style="font-size: 9px; padding: 1px 6px; border-radius: 6px; background: #FFE8E8; color: #C76B7F;">视频</span>
+          </div>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 4px;">投放 5 次 · CTR <strong style="color: #4A9D7F;">10.2%</strong> · 转化 54 单</p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; padding: 12px; background: #fff; border-radius: 12px; box-shadow: 0 2px 6px rgba(110,170,220,0.06);">
+        <div style="width: 56px; height: 56px; border-radius: 10px; background: linear-gradient(135deg, #FFE8E8, #F8D0DE); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i class="ti ti-device-gamepad-2" style="font-size: 22px; color: #C76B7F;"></i>
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 13px; font-weight: 500; color: #2C5A8E;">扭蛋抽优惠券</span>
+            <span style="font-size: 9px; padding: 1px 6px; border-radius: 6px; background: #FFF4D6; color: #8B6914;">游戏</span>
+          </div>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 4px;">投放 12 次 · CTR <strong>8.1%</strong> · 转化 96 单</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-item" onclick="goToScreen('home')"><i class="ti ti-home"></i>首页</button>
+      <button class="tab-item active"><i class="ti ti-folder"></i>素材库</button>
+      <button class="tab-item" onclick="goToScreen('data')"><i class="ti ti-chart-bar"></i>数据</button>
+      <button class="tab-item" onclick="goToScreen('profile')"><i class="ti ti-user"></i>我的</button>
+    </div>
+  </div>
+
+  <!-- ========== 我的 ========== -->
+  <div class="screen" id="profile">
+    <div class="screen-header">
+      <div class="title-area" style="margin-left: 44px;">
+        <h1>我的</h1>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #DCEEFB 0%, #FFF4D6 100%); border-radius: 20px; padding: 18px; margin-bottom: 14px; position: relative; overflow: hidden;">
+        <div class="deco" style="top: 12px; right: 14px;"><i class="ti ti-star" style="font-size: 30px; color: rgba(255,213,79,0.3);"></i></div>
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #2C5A8E; font-weight: 500;">花</div>
+          <div>
+            <p style="font-size: 16px; font-weight: 500; color: #2C5A8E;">花语茶饮</p>
+            <p style="font-size: 12px; color: #5A8AB8; margin-top: 2px;">店长 · 王琳</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <div style="flex: 1; background: rgba(255,255,255,0.6); border-radius: 12px; padding: 12px;">
+            <p style="font-size: 11px; color: #5A8AB8;">账户余额</p>
+            <p style="font-size: 18px; font-weight: 500; color: #2C5A8E; margin-top: 4px;">¥ 4,280</p>
+          </div>
+          <div style="flex: 1; background: rgba(255,255,255,0.6); border-radius: 12px; padding: 12px;">
+            <p style="font-size: 11px; color: #5A8AB8;">抵扣券</p>
+            <p style="font-size: 18px; font-weight: 500; color: #2C5A8E; margin-top: 4px;">3 张</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="margin-bottom: 16px;" onclick="showToast('打开充值页面')">
+        <i class="ti ti-plus"></i> 充值
+      </button>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">经营工具</p>
+      <div style="background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06); overflow: hidden; margin-bottom: 16px;">
+        <button style="width: 100%; padding: 14px 16px; background: transparent; border: none; border-bottom: 0.5px solid #F0F7FD; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: inherit;" onclick="showToast('查看 5 月经营报告')">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #DCEEFB, #B6D9F2); display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-report" style="font-size: 18px; color: #2C5A8E;"></i>
+          </div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; color: #2C5A8E; font-weight: 500;">经营报告</p>
+            <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">月度自动生成</p>
+          </div>
+          <span style="font-size: 10px; padding: 2px 8px; background: #FFE8E8; color: #C76B7F; border-radius: 8px;">NEW</span>
+          <i class="ti ti-chevron-right" style="font-size: 18px; color: #B0C4D8;"></i>
+        </button>
+
+        <button style="width: 100%; padding: 14px 16px; background: transparent; border: none; border-bottom: 0.5px solid #F0F7FD; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: inherit;" onclick="showToast('管理发票')">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #FFF4D6, #FFE082); display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-receipt" style="font-size: 18px; color: #8B6914;"></i>
+          </div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; color: #2C5A8E; font-weight: 500;">发票管理</p>
+            <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">2 张可申请</p>
+          </div>
+          <i class="ti ti-chevron-right" style="font-size: 18px; color: #B0C4D8;"></i>
+        </button>
+
+        <button style="width: 100%; padding: 14px 16px; background: transparent; border: none; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: inherit;" onclick="showToast('查看消费明细')">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #C5E8D7, #A8DBC1); display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-list-details" style="font-size: 18px; color: #4A9D7F;"></i>
+          </div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; color: #2C5A8E; font-weight: 500;">消费明细</p>
+            <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">本月 12 笔 · 共 ¥ 2,720</p>
+          </div>
+          <i class="ti ti-chevron-right" style="font-size: 18px; color: #B0C4D8;"></i>
+        </button>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">设置与帮助</p>
+      <div style="background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06); overflow: hidden;">
+        <button style="width: 100%; padding: 14px 16px; background: transparent; border: none; border-bottom: 0.5px solid #F0F7FD; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: inherit;" onclick="showToast('联系客服')">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFE8B0; display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-headset" style="font-size: 18px; color: #8B6914;"></i>
+          </div>
+          <span style="flex: 1; font-size: 13px; color: #2C5A8E;">联系客服</span>
+          <i class="ti ti-chevron-right" style="font-size: 18px; color: #B0C4D8;"></i>
+        </button>
+        <button style="width: 100%; padding: 14px 16px; background: transparent; border: none; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: inherit;" onclick="goToScreen('s1-scan')">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: #F8D0DE; display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-refresh" style="font-size: 18px; color: #993556;"></i>
+          </div>
+          <span style="flex: 1; font-size: 13px; color: #2C5A8E;">重启完整流程</span>
+          <i class="ti ti-chevron-right" style="font-size: 18px; color: #B0C4D8;"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-item" onclick="goToScreen('home')"><i class="ti ti-home"></i>首页</button>
+      <button class="tab-item" onclick="goToScreen('material')"><i class="ti ti-folder"></i>素材库</button>
+      <button class="tab-item" onclick="goToScreen('data')"><i class="ti ti-chart-bar"></i>数据</button>
+      <button class="tab-item active"><i class="ti ti-user"></i>我的</button>
+    </div>
+  </div>
+
+  <!-- ========== 二次扫码（老用户） ========== -->
+  <div class="screen" id="q1-welcome">
+    <div class="screen-header">
+      <div class="back" onclick="window.location.reload()"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>欢迎回来</h1>
+        <p class="subtitle">老用户极速通道</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #C5E8D7 0%, #DCEEFB 100%);">
+        <div class="deco" style="top: 14px; right: 16px;"><i class="ti ti-sparkles" style="font-size: 18px; color: #4A9D7F;"></i></div>
+
+        <div class="hero-icon">
+          <i class="ti ti-user-check" style="font-size: 40px; color: #4A9D7F;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #1F5742; margin-bottom: 4px;">欢迎回来 王琳</p>
+        <p style="font-size: 13px; color: #2D7A5F;">花语茶饮 · 第 8 次投放</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <p style="font-size: 12px; color: #7AA5CC; margin-bottom: 10px;">上次投放数据</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <p style="font-size: 14px; color: #2C5A8E;">ROI <strong style="color: #4A9D7F; font-size: 22px;">4.6x</strong></p>
+            <p style="font-size: 11px; color: #7AA5CC; margin-top: 4px;">扫码 142 · 成交 26</p>
+          </div>
+          <span style="font-size: 11px; padding: 4px 10px; background: #C5E8D7; color: #2D7A5F; border-radius: 10px;">效果好 👍</span>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #DCEEFB, #B6D9F2); border-radius: 14px; padding: 14px; margin-bottom: 14px;">
+        <p style="font-size: 11px; color: #5A8AB8; margin-bottom: 6px;">📌 一键复用上次组合</p>
+        <p style="font-size: 14px; color: #2C5A8E; font-weight: 500;">"夏日新品 + 半价" + 500 人包</p>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 0.5px dashed #B6D9F2;">
+          <span style="font-size: 11px; color: #5A8AB8;">老用户专属价</span>
+          <span style="font-size: 16px; font-weight: 500; color: #4A9D7F;">¥ 320 <span style="font-size: 10px; color: #B0C4D8; text-decoration: line-through;">¥ 380</span></span>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFF4D6, #FFE082); border-radius: 12px; padding: 12px 14px; text-align: center;">
+        <p style="font-size: 11px; color: #6B5008;">⚡ 比首次缩短 <strong>90%</strong> · 30 秒完成</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary green" onclick="processQuickPay()">一键投放 ¥ 320 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('s7-pack')">换其他流量包</button>
+    </div>
+  </div>
+
+  <!-- ========== 异常 1：店铺识别失败 ========== -->
+  <div class="screen" id="e1-store-not-found">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s2-detect')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>没找到你的店</h1>
+        <p class="subtitle">200 米内未匹配</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #FFF4D6 0%, #FFE082 100%);">
+        <div class="deco" style="top: 14px; left: 16px;"><i class="ti ti-mood-confuzed" style="font-size: 18px; color: rgba(184,134,11,0.4);"></i></div>
+        <div class="deco" style="bottom: 16px; right: 16px;"><i class="ti ti-star" style="font-size: 14px; color: rgba(199,107,127,0.4);"></i></div>
+
+        <div class="hero-icon">
+          <i class="ti ti-mood-confuzed" style="font-size: 44px; color: #B8860B;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #6B5008; margin-bottom: 6px;">没找到你的店</p>
+        <p style="font-size: 13px; color: #8B6914;">200 米内未匹配到注册店铺</p>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">你可以这样做</p>
+
+      <div class="feature-card" onclick="openModal('search-store')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #DCEEFB, #B6D9F2); color: #2C5A8E;">
+          <i class="ti ti-search"></i>
+        </div>
+        <div class="feature-text">
+          <p>手动搜索店名</p>
+          <p>如果你的店在系统里</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div class="feature-card" onclick="relocate()">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #C5E8D7, #A8DBC1); color: #2D7A5F;">
+          <i class="ti ti-map-pin"></i>
+        </div>
+        <div class="feature-text">
+          <p>重新定位</p>
+          <p>可能定位不准</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div class="feature-card" onclick="showToast('已发起入驻申请')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #F8D0DE, #FBDDE7); color: #993556;">
+          <i class="ti ti-plus"></i>
+        </div>
+        <div class="feature-text">
+          <p>申请新店入驻</p>
+          <p>1 个工作日审核</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFE8E8, #FBDDE7); border-radius: 14px; padding: 14px 16px; margin-top: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer;" onclick="showToast('客服 9:00-22:00')">
+        <i class="ti ti-headset" style="font-size: 20px; color: #C76B7F;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 13px; color: #993556; font-weight: 500;">需要帮助？</p>
+          <p style="font-size: 11px; color: #C76B7F; margin-top: 2px;">人工客服 1v1 协助</p>
+        </div>
+        <span style="font-size: 12px; color: #C76B7F; font-weight: 500;">联系 ↗</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="openModal('search-store')">手动搜索店铺 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 异常 2：审核未通过 ========== -->
+  <div class="screen" id="e2-rejected">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s3-info')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>需要补充信息</h1>
+        <p class="subtitle">审核未通过</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #FFE8E8 0%, #FBDDE7 100%);">
+        <div class="hero-icon">
+          <i class="ti ti-alert-circle" style="font-size: 44px; color: #C76B7F;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #993556; margin-bottom: 6px;">暂时无法通过</p>
+        <p style="font-size: 13px; color: #C76B7F;">需要补充信息或调整内容</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(110,170,220,0.06); border-left: 3px solid #C76B7F;">
+        <p style="font-size: 11px; color: #993556; font-weight: 500; margin-bottom: 6px;">⚠️ 未通过原因</p>
+        <p style="font-size: 13px; color: #2C5A8E; line-height: 1.6;">店铺品类（茶饮）与本商场调性匹配良好，但 <strong>营业执照未上传</strong>，无法享受高额度。</p>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">两种选择</p>
+
+      <div class="feature-card selected" onclick="selectOption(this)">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #C5E8D7, #A8DBC1); color: #2D7A5F;">
+          <i class="ti ti-upload"></i>
+        </div>
+        <div class="feature-text">
+          <p>A · 补传营业执照</p>
+          <p>解锁完整功能 · 投放上限 ¥ 10,000</p>
+        </div>
+        <i class="ti ti-circle-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+      </div>
+
+      <div class="feature-card" onclick="selectOption(this)">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #FFF4D6, #FFE082); color: #6B5008;">
+          <i class="ti ti-test-pipe"></i>
+        </div>
+        <div class="feature-text">
+          <p>B · 体验模式</p>
+          <p>直接开始 · 投放上限 ¥ 500</p>
+        </div>
+        <i class="ti ti-circle" style="font-size: 22px; color: #B0C4D8;"></i>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #DCEEFB, #FFF4D6); border-radius: 10px; padding: 10px 14px; margin-top: 14px; display: flex; gap: 8px; align-items: center;">
+        <i class="ti ti-info-circle" style="font-size: 16px; color: #6FAEDD;"></i>
+        <p style="font-size: 11px; color: #5A8AB8;">补传后立即生效 · 通常 30 分钟内通过</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary green" onclick="showToast('已发起补充资料');setTimeout(()=>goToScreen('s4-approved'),1000)">补传执照 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('s4-approved')">先体验，¥ 500 起投</button>
+    </div>
+  </div>
+
+  <!-- ========== 异常 3：支付失败 ========== -->
+  <div class="screen" id="e3-pay-failed">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s8-pay')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>支付未完成</h1>
+        <p class="subtitle">订单保留 30 分钟</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #FFE8E8 0%, #FBDDE7 100%);">
+        <div class="hero-icon">
+          <i class="ti ti-credit-card-off" style="font-size: 44px; color: #C76B7F;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #993556; margin-bottom: 6px;">微信余额不足</p>
+        <p style="font-size: 13px; color: #C76B7F;">订单保留 28:42 · 可重新支付</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(110,170,220,0.08);">
+        <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 12px;">当前订单</p>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+          <span style="font-size: 12px; color: #7AA5CC;">500 人流量包</span>
+          <span style="font-size: 12px; color: #2C5A8E;">¥ 380</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #C76B7F;">优惠</span>
+          <span style="font-size: 12px; color: #C76B7F;">-¥ 290</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 0.5px solid #F0F7FD; align-items: center;">
+          <span style="font-size: 13px; font-weight: 500; color: #2C5A8E;">应付</span>
+          <span style="font-size: 20px; font-weight: 500; color: #C76B7F;">¥ 90</span>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px 18px; box-shadow: 0 2px 8px rgba(110,170,220,0.06); margin-bottom: 14px;">
+        <p style="font-size: 12px; color: #7AA5CC; margin-bottom: 10px;">换一种支付方式</p>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; opacity: 0.4;">
+          <div style="width: 20px; height: 20px; border: 1.5px solid #C76B7F; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-x" style="font-size: 12px; color: #C76B7F;"></i>
+          </div>
+          <i class="ti ti-brand-wechat" style="font-size: 18px; color: #4A9D7F;"></i>
+          <span style="font-size: 13px; color: #C76B7F;">微信余额不足</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer;" onclick="selectAlternativePay(this)">
+          <div style="width: 20px; height: 20px; border: 2px solid #6FAEDD; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <div style="width: 8px; height: 8px; border-radius: 50%; background: #6FAEDD;"></div>
+          </div>
+          <i class="ti ti-brand-alipay" style="font-size: 18px; color: #6FAEDD;"></i>
+          <span style="font-size: 13px; color: #2C5A8E;">支付宝</span>
+          <span style="margin-left: auto; font-size: 11px; padding: 2px 8px; background: #DCEEFB; color: #2C5A8E; border-radius: 8px;">推荐</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer;" onclick="showToast('选择银行卡')">
+          <div style="width: 20px; height: 20px; border: 1.5px solid #B0C4D8; border-radius: 50%;"></div>
+          <i class="ti ti-credit-card" style="font-size: 18px; color: #5A8AB8;"></i>
+          <span style="font-size: 13px; color: #2C5A8E;">银行卡</span>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFF4D6, #FFE082); border-radius: 10px; padding: 10px 14px; display: flex; gap: 8px; align-items: center;">
+        <i class="ti ti-clock" style="font-size: 16px; color: #6B5008;"></i>
+        <p style="font-size: 11px; color: #6B5008; flex: 1;">订单将在 <strong id="countdown">28:42</strong> 后自动释放</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="showToast('支付宝支付中...');setTimeout(()=>goToScreen('s9-success'),1000)">用支付宝支付 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 异常 4：短信召回 ========== -->
+  <div class="screen" id="e4-sms-recall">
+    <div class="screen-header">
+      <div class="back" onclick="window.location.reload()"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>从短信回来</h1>
+        <p class="subtitle">进度已为你保留</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #DCEEFB, #FFF4D6); border-radius: 18px; padding: 20px 18px; text-align: center; position: relative; overflow: hidden; margin-bottom: 14px;">
+        <div class="deco" style="top: 12px; left: 14px;"><i class="ti ti-message" style="font-size: 16px; color: rgba(111,174,221,0.5);"></i></div>
+        <div class="deco" style="bottom: 14px; right: 14px;"><i class="ti ti-bell" style="font-size: 14px; color: rgba(184,134,11,0.5);"></i></div>
+
+        <div style="background: #fff; border-radius: 14px; padding: 14px; margin: 0 auto; max-width: 280px; text-align: left;">
+          <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #6FAEDD, #8FC4EA); display: flex; align-items: center; justify-content: center;">
+              <i class="ti ti-shopping-cart" style="font-size: 18px; color: #fff;"></i>
+            </div>
+            <div>
+              <p style="font-size: 11px; color: #2C5A8E; font-weight: 500;">小车助手</p>
+              <p style="font-size: 9px; color: #B0C4D8;">5 分钟前</p>
+            </div>
+          </div>
+          <p style="font-size: 12px; color: #2C5A8E; line-height: 1.7;">您在花语茶饮的<strong>¥ 200 抵扣金</strong>还差最后一步，点击继续：</p>
+          <p style="font-size: 11px; color: #6FAEDD; margin-top: 6px;">link.cart.com/x4kQ9</p>
+        </div>
+
+        <p style="font-size: 11px; color: #5A8AB8; margin-top: 12px;">📱 来自短信通道 · 5 分钟未操作触发</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">点击短信进入 · 自动恢复</p>
+        <div style="font-size: 12px; color: #5A8AB8; line-height: 2.2;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-check" style="font-size: 13px; color: #4A9D7F;"></i>店铺信息已保留 · 花语茶饮
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-check" style="font-size: 13px; color: #4A9D7F;"></i>选定的模板已保存 · 七夕双杯
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-check" style="font-size: 13px; color: #4A9D7F;"></i>优惠依然有效 · ¥ 200 抵扣
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-clock" style="font-size: 13px; color: #B8860B;"></i><strong style="color: #B8860B;">福利剩余 6 天 23 小时</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #FFE8E8, #FBDDE7); border-radius: 12px; padding: 12px 16px;">
+        <p style="font-size: 12px; color: #993556; line-height: 1.7;">⚡ 召回页提供 <strong>30 秒极简版</strong><br>跳过所有非必要步骤</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary pink" onclick="goToScreen('s7-pack')">回到上次进度 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('s1-scan')">重新开始</button>
+    </div>
+  </div>
+
+  <!-- ========== 多店 1：识别多店老板 ========== -->
+  <div class="screen" id="m1-identify">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('s2-detect')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>识别多店老板</h1>
+        <p class="subtitle">检测到旗下多家店</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero-card" style="background: linear-gradient(135deg, #EEEDFE 0%, #CECBF6 100%);">
+        <div class="deco" style="top: 14px; right: 16px;"><i class="ti ti-sparkles" style="font-size: 18px; color: #534AB7;"></i></div>
+
+        <div class="hero-icon">
+          <i class="ti ti-buildings" style="font-size: 40px; color: #534AB7;"></i>
+        </div>
+        <p style="font-size: 18px; font-weight: 500; color: #26215C; margin-bottom: 6px;">你旗下有 5 家店</p>
+        <p style="font-size: 13px; color: #3C3489;">是否要批量管理？</p>
+      </div>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <p style="font-size: 12px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">已识别的店铺</p>
+        <div style="font-size: 12px; color: #5A8AB8; line-height: 2;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-circle-check-filled" style="font-size: 14px; color: #4A9D7F;"></i>
+            花语茶饮 · 万象城店（当前位置）
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-circle" style="font-size: 14px; color: #B0C4D8;"></i>
+            花语茶饮 · 龙湖天街店
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-circle" style="font-size: 14px; color: #B0C4D8;"></i>
+            花语茶饮 · 印象城店
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-circle" style="font-size: 14px; color: #B0C4D8;"></i>
+            花语茶饮 · 银泰店
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="ti ti-circle" style="font-size: 14px; color: #B0C4D8;"></i>
+            花语茶饮 · 大悦城店
+          </div>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #DCEEFB, #FFF4D6); border-radius: 12px; padding: 12px 14px; display: flex; gap: 8px; align-items: center;">
+        <i class="ti ti-info-circle" style="font-size: 16px; color: #6FAEDD;"></i>
+        <p style="font-size: 11px; color: #5A8AB8;">通过手机号识别 · 自动汇集旗下门店</p>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary purple" onclick="goToScreen('m2-select-stores')">批量管理 ↗</button>
+      <button class="btn-secondary" onclick="goToScreen('s3-info')">只管这家店</button>
+    </div>
+  </div>
+
+  <!-- ========== 多店 2：选择门店 ========== -->
+  <div class="screen" id="m2-select-stores">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('m1-identify')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>选择要管理的店</h1>
+        <p class="subtitle"><span id="selected-count">5</span> 家已选 · 各店独立数据</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #DCEEFB, #FFF4D6); border-radius: 10px; padding: 8px 12px; display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+        <i class="ti ti-info-circle" style="font-size: 14px; color: #6FAEDD;"></i>
+        <p style="font-size: 11px; color: #5A8AB8;">5 店以上享 <strong>8 折</strong> 连锁优惠 · 已达标</p>
+      </div>
+
+      <div class="store-card selected" onclick="toggleStore(this)">
+        <i class="ti ti-square-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">花语茶饮 · 万象城店</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">L3 · 现在所在 · 直营</p>
+        </div>
+      </div>
+
+      <div class="store-card selected" onclick="toggleStore(this)">
+        <i class="ti ti-square-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">花语茶饮 · 龙湖天街店</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">B1 · 加盟店 · 已合作 2 年</p>
+        </div>
+      </div>
+
+      <div class="store-card selected" onclick="toggleStore(this)">
+        <i class="ti ti-square-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">花语茶饮 · 印象城店</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">L4 · 直营店</p>
+        </div>
+      </div>
+
+      <div class="store-card selected" onclick="toggleStore(this)">
+        <i class="ti ti-square-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">花语茶饮 · 银泰店</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">L2 · 直营店</p>
+        </div>
+      </div>
+
+      <div class="store-card selected" onclick="toggleStore(this)">
+        <i class="ti ti-square-check-filled" style="font-size: 22px; color: #6FAEDD;"></i>
+        <div style="flex: 1;">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">花语茶饮 · 大悦城店</p>
+          <p style="font-size: 11px; color: #7AA5CC; margin-top: 2px;">B2 · 加盟店</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary purple" onclick="goToScreen('m3-dashboard')">确认管理 <span id="confirm-count">5</span> 家店 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 多店 3：多店控制台 ========== -->
+  <div class="screen" id="m3-dashboard">
+    <div class="screen-header" style="padding-top: 8px;">
+      <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #EEEDFE, #CECBF6); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #534AB7; font-weight: 500;">王</div>
+      <div class="title-area">
+        <h1>王老板</h1>
+        <p class="subtitle">连锁老板 · 5 家店</p>
+      </div>
+      <i class="ti ti-bell" style="font-size: 22px; color: #5A8AB8;"></i>
+    </div>
+
+    <div class="content">
+      <div class="stat-card" style="background: linear-gradient(135deg, #EEEDFE 0%, #DCEEFB 100%);">
+        <div class="deco" style="top: 12px; right: 14px;"><i class="ti ti-sparkles" style="font-size: 20px; color: rgba(83,74,183,0.3);"></i></div>
+        <p class="label" style="color: #3C3489;">总额度</p>
+        <p class="big-number" style="color: #26215C;">¥ 50,000</p>
+        <p style="font-size: 12px; color: #3C3489;">已用 ¥ 0 · 余额 ¥ 50,000</p>
+        <div style="display: flex; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 0.5px solid rgba(83,74,183,0.15);">
+          <div>
+            <p style="font-size: 10px; color: #3C3489;">本月总投放</p>
+            <p style="font-size: 16px; font-weight: 500; color: #26215C; margin-top: 2px;">5 家 待开始</p>
+          </div>
+          <div style="text-align: right;">
+            <p style="font-size: 10px; color: #3C3489;">连锁优惠</p>
+            <p style="font-size: 16px; font-weight: 500; color: #4A9D7F; margin-top: 2px;">8 折</p>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">两种投放模式</p>
+
+      <div class="feature-card" onclick="showToast('进入各店独立投放')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #DCEEFB, #B6D9F2); color: #2C5A8E;">
+          <i class="ti ti-list"></i>
+        </div>
+        <div class="feature-text">
+          <p>A · 各店独立投放</p>
+          <p>每家店自己选模板、流量包</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color: #B0C4D8; font-size: 18px;"></i>
+      </div>
+
+      <div class="feature-card selected" onclick="goToScreen('m4-batch-launch')">
+        <div class="feature-icon" style="background: linear-gradient(135deg, #F8D0DE, #FBDDE7); color: #993556;">
+          <i class="ti ti-rocket"></i>
+        </div>
+        <div class="feature-text">
+          <p>B · 统一模板批量投放</p>
+          <p>同素材 + 5 店各 500 人 = 2500 人</p>
+        </div>
+        <i class="ti ti-circle-check-filled" style="font-size: 22px; color: #C76B7F;"></i>
+      </div>
+
+      <p style="font-size: 13px; font-weight: 500; color: #2C5A8E; margin: 16px 0 10px;">门店概览</p>
+
+      <div style="background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="text-align: center; padding: 10px; background: #DCEEFB; border-radius: 10px;">
+            <p style="font-size: 10px; color: #5A8AB8;">直营店</p>
+            <p style="font-size: 20px; font-weight: 500; color: #2C5A8E; margin-top: 4px;">3</p>
+          </div>
+          <div style="text-align: center; padding: 10px; background: #FFE8E8; border-radius: 10px;">
+            <p style="font-size: 10px; color: #C76B7F;">加盟店</p>
+            <p style="font-size: 20px; font-weight: 500; color: #993556; margin-top: 4px;">2</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary purple" onclick="goToScreen('m4-batch-launch')">开始批量投放 ↗</button>
+    </div>
+  </div>
+
+  <!-- ========== 多店 4：批量投放 ========== -->
+  <div class="screen" id="m4-batch-launch">
+    <div class="screen-header">
+      <div class="back" onclick="goToScreen('m3-dashboard')"><i class="ti ti-arrow-left"></i></div>
+      <div class="title-area">
+        <h1>批量投放</h1>
+        <p class="subtitle">5 家店 · 同一素材</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="background: linear-gradient(135deg, #EEEDFE, #CECBF6); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 44px; height: 44px; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center;">
+            <i class="ti ti-heart" style="font-size: 22px; color: #C76B7F;"></i>
+          </div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; font-weight: 500; color: #26215C;">七夕双杯模板</p>
+            <p style="font-size: 11px; color: #3C3489; margin-top: 2px;">将应用到全部 5 家店</p>
+          </div>
+          <span style="font-size: 10px; padding: 3px 8px; background: rgba(255,255,255,0.5); color: #26215C; border-radius: 8px;">已选</span>
+        </div>
+      </div>
+
+      <p style="font-size: 12px; font-weight: 500; color: #2C5A8E; margin-bottom: 10px;">各店投放设置</p>
+
+      <div style="background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #2C5A8E; font-weight: 500;">万象城店</span>
+          <span style="font-size: 11px; color: #5A8AB8;">500 人 · ¥ 380</span>
+        </div>
+        <div style="height: 4px; background: #F0F7FD; border-radius: 2px;">
+          <div style="width: 60%; height: 100%; background: linear-gradient(90deg, #534AB7, #7F77DD); border-radius: 2px;"></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #2C5A8E; font-weight: 500;">龙湖天街店</span>
+          <span style="font-size: 11px; color: #5A8AB8;">500 人 · ¥ 380</span>
+        </div>
+        <div style="height: 4px; background: #F0F7FD; border-radius: 2px;">
+          <div style="width: 60%; height: 100%; background: linear-gradient(90deg, #534AB7, #7F77DD); border-radius: 2px;"></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #2C5A8E; font-weight: 500;">印象城店</span>
+          <span style="font-size: 11px; color: #5A8AB8;">500 人 · ¥ 380</span>
+        </div>
+        <div style="height: 4px; background: #F0F7FD; border-radius: 2px;">
+          <div style="width: 60%; height: 100%; background: linear-gradient(90deg, #534AB7, #7F77DD); border-radius: 2px;"></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #2C5A8E; font-weight: 500;">银泰店</span>
+          <span style="font-size: 11px; color: #5A8AB8;">500 人 · ¥ 380</span>
+        </div>
+        <div style="height: 4px; background: #F0F7FD; border-radius: 2px;">
+          <div style="width: 60%; height: 100%; background: linear-gradient(90deg, #534AB7, #7F77DD); border-radius: 2px;"></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(110,170,220,0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #2C5A8E; font-weight: 500;">大悦城店</span>
+          <span style="font-size: 11px; color: #5A8AB8;">500 人 · ¥ 380</span>
+        </div>
+        <div style="height: 4px; background: #F0F7FD; border-radius: 2px;">
+          <div style="width: 60%; height: 100%; background: linear-gradient(90deg, #534AB7, #7F77DD); border-radius: 2px;"></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(110,170,220,0.08);">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 12px; color: #7AA5CC;">5 店总计</span>
+          <span style="font-size: 12px; color: #2C5A8E;">¥ 1,900</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 0.5px dashed #F0F7FD;">
+          <span style="font-size: 12px; color: #4A9D7F; font-weight: 500;">连锁优惠 8 折</span>
+          <span style="font-size: 12px; color: #4A9D7F; font-weight: 500;">-¥ 380</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 14px; font-weight: 500; color: #2C5A8E;">实付</span>
+          <span style="font-size: 24px; font-weight: 500; color: #534AB7;">¥ 1,520</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary purple" onclick="showToast('5 家店投放成功 🎉');setTimeout(()=>goToScreen('m3-dashboard'),1200)">支付 ¥ 1,520 · 5 店同投 ↗</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">提示</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+  // 当前选中的店铺
+  let selectedStore = '花语茶饮';
+  let selectedTemplate = '七夕双杯';
+  let selectedPack = { name: '500 人', price: 380 };
+  let selectedPay = 'wechat';
+
+  // 切换屏幕
+  function goToScreen(id) {
+    const screens = document.querySelectorAll('.screen');
+    screens.forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      // 滚到顶部
+      target.scrollTop = 0;
+    }
+  }
+
+  function goBack() {
+    showToast('返回上一步');
+  }
+
+  // Toast
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+
+  // 选择店铺
+  function selectStore(el, name) {
+    document.querySelectorAll('.store-card').forEach(card => {
+      card.classList.remove('selected');
+      const icon = card.querySelector('.ti-circle-check-filled');
+      if (icon) {
+        icon.classList.remove('ti-circle-check-filled');
+        icon.classList.add('ti-circle');
+        icon.style.color = '#B0C4D8';
+      }
+    });
+    el.classList.add('selected');
+    const icon = el.querySelector('.ti-circle');
+    if (icon) {
+      icon.classList.remove('ti-circle');
+      icon.classList.add('ti-circle-check-filled');
+      icon.style.color = '#6FAEDD';
+    }
+    selectedStore = name;
+    showToast('已选择：' + name);
+  }
+
+  // 切换标签
+  function toggleTag(el) {
+    el.classList.toggle('selected');
+  }
+
+  // 选择模板
+  function selectTemplate(el, name) {
+    document.querySelectorAll('.template-card').forEach(card => {
+      card.classList.remove('selected');
+      card.classList.remove('featured');
+      const icon = card.querySelector('.ti-circle-check-filled');
+      if (icon) {
+        icon.classList.remove('ti-circle-check-filled');
+        icon.classList.add('ti-circle');
+        icon.style.color = '#B0C4D8';
+      }
+    });
+    el.classList.add('selected');
+    const icon = el.querySelector('.ti-circle');
+    if (icon) {
+      icon.classList.remove('ti-circle');
+      icon.classList.add('ti-circle-check-filled');
+      icon.style.color = '#C76B7F';
+    }
+    selectedTemplate = name;
+    document.getElementById('edit-subtitle').textContent = name + '模板';
+  }
+
+  // 选择套餐
+  function selectPack(el) {
+    document.querySelectorAll('.pack-card').forEach(card => card.classList.remove('selected'));
+    el.classList.add('selected');
+    const num = el.dataset.num;
+    const price = el.dataset.price;
+    selectedPack = { name: num + ' 人', price: parseInt(price) };
+    document.getElementById('reach-num').textContent = num;
+    showToast('已选择 ' + num + ' 人包');
+  }
+
+  // 选择支付
+  function selectPay(el, method) {
+    document.querySelectorAll('.pay-option').forEach(p => {
+      p.classList.remove('selected');
+      const circle = p.querySelector('div');
+      circle.style.border = '1.5px solid #B0C4D8';
+      circle.innerHTML = '';
+    });
+    el.classList.add('selected');
+    const circle = el.querySelector('div');
+    circle.style.border = '2px solid #4A9D7F';
+    circle.innerHTML = '<div style="width: 10px; height: 10px; border-radius: 50%; background: #4A9D7F;"></div>';
+    selectedPay = method;
+  }
+
+  // 提交表单
+  function submitForm() {
+    showToast('审核中...');
+    setTimeout(() => goToScreen('s4-approved'), 800);
+  }
+
+  // 支付
+  function processPay() {
+    showToast('支付成功 🎉');
+    setTimeout(() => goToScreen('s9-success'), 1000);
+  }
+
+  // 快速支付
+  function processQuickPay() {
+    showToast('30 秒投放成功 ⚡');
+    setTimeout(() => goToScreen('s9-success'), 800);
+  }
+
+  // 打开 Modal
+  function openModal(type) {
+    const modal = document.getElementById('modal');
+    const content = document.getElementById('modal-content');
+
+    if (type === 'product') {
+      content.innerHTML = `
+        <h3 style="font-size: 16px; font-weight: 500; color: #2C5A8E; margin-bottom: 14px;">选择商品</h3>
+        <div style="background: #DCEEFB; border: 2px solid #6FAEDD; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer;" onclick="setProduct('情侣双杯套餐', '¥ 28 (原 ¥ 38)')">
+          <p style="font-size: 14px; font-weight: 500; color: #2C5A8E;">情侣双杯套餐</p>
+          <p style="font-size: 12px; color: #5A8AB8; margin-top: 4px;">茉香奶绿 + 黑糖珍珠 · ¥ 28</p>
+        </div>
+        <div style="background: #fff; border: 0.5px solid #C8DDF0; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer;" onclick="setProduct('黑糖珍珠鲜奶', '¥ 18')">
+          <p style="font-size: 14px; color: #2C5A8E;">黑糖珍珠鲜奶</p>
+          <p style="font-size: 12px; color: #7AA5CC; margin-top: 4px;">¥ 18</p>
+        </div>
+        <div style="background: #fff; border: 0.5px solid #C8DDF0; border-radius: 12px; padding: 12px; cursor: pointer;" onclick="setProduct('茉香奶绿', '¥ 16')">
+          <p style="font-size: 14px; color: #2C5A8E;">茉香奶绿</p>
+          <p style="font-size: 12px; color: #7AA5CC; margin-top: 4px;">¥ 16</p>
+        </div>
+      `;
+    } else if (type === 'price') {
+      content.innerHTML = `
+        <h3 style="font-size: 16px; font-weight: 500; color: #2C5A8E; margin-bottom: 14px;">调整价格</h3>
+        <div class="form-input" style="margin-bottom: 14px;">
+          <label>活动价</label>
+          <input type="number" id="new-price" value="28" style="font-size: 18px;">
+        </div>
+        <div class="form-input" style="margin-bottom: 20px;">
+          <label>原价</label>
+          <input type="number" id="old-price" value="38" style="font-size: 18px;">
+        </div>
+        <button class="btn-primary" onclick="updatePrice()">确定</button>
+      `;
+    } else if (type === 'slogan') {
+      content.innerHTML = `
+        <h3 style="font-size: 16px; font-weight: 500; color: #2C5A8E; margin-bottom: 14px;">选择文案 · 3 选 1</h3>
+        <div style="background: #DCEEFB; border: 2px solid #6FAEDD; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer;" onclick="setSlogan('一杯给你 一杯给 TA')">
+          <p style="font-size: 11px; color: #5A8AB8;">浪漫版 · 推荐</p>
+          <p style="font-size: 14px; color: #2C5A8E; font-weight: 500; margin-top: 4px;">一杯给你 一杯给 TA</p>
+        </div>
+        <div style="background: #fff; border: 0.5px solid #C8DDF0; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer;" onclick="setSlogan('爱意 不止于一杯')">
+          <p style="font-size: 11px; color: #7AA5CC;">感性版</p>
+          <p style="font-size: 14px; color: #2C5A8E; margin-top: 4px;">爱意 不止于一杯</p>
+        </div>
+        <div style="background: #fff; border: 0.5px solid #C8DDF0; border-radius: 12px; padding: 12px; margin-bottom: 14px; cursor: pointer;" onclick="setSlogan('情侣双杯 半价请 TA')">
+          <p style="font-size: 11px; color: #7AA5CC;">直接版</p>
+          <p style="font-size: 14px; color: #2C5A8E; margin-top: 4px;">情侣双杯 半价请 TA</p>
+        </div>
+        <button class="btn-secondary" onclick="showToast('AI 生成新一组')">🔄 AI 换一组</button>
+      `;
+    }
+
+    modal.classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+  }
+
+  function setProduct(name, price) {
+    document.getElementById('product-display').textContent = name;
+    document.getElementById('price-display').innerHTML = price.replace(/\(([^)]+)\)/, '<span style="font-size: 12px; color: #B0C4D8;">($1)</span>');
+    document.getElementById('preview-product').textContent = name + ' ' + price.split(' ')[0] + ' ' + price.split(' ')[1];
+    closeModal();
+    showToast('已更新');
+  }
+
+  function updatePrice() {
+    const np = document.getElementById('new-price').value;
+    const op = document.getElementById('old-price').value;
+    document.getElementById('price-display').innerHTML = `¥ ${np} <span style="font-size: 12px; color: #B0C4D8;">(原 ¥ ${op})</span>`;
+    document.getElementById('preview-product').textContent = `情侣套餐 ¥ ${np}`;
+    closeModal();
+    showToast('价格已更新');
+  }
+
+  function setSlogan(slogan) {
+    document.getElementById('slogan-display').textContent = slogan;
+    document.getElementById('preview-slogan').textContent = slogan;
+    closeModal();
+    showToast('文案已更新');
+  }
+
+  // 点击 Modal 背景关闭
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ============ 新增交互函数 ============
+
+  // 重新定位
+  function relocate() {
+    showToast('正在重新定位...');
+    setTimeout(() => {
+      showToast('已找到 3 家附近店铺');
+      goToScreen('s2-detect');
+    }, 1500);
+  }
+
+  // 异常页选项切换
+  function selectOption(el) {
+    const allCards = el.parentElement.querySelectorAll('.feature-card');
+    allCards.forEach(card => {
+      card.classList.remove('selected');
+      const icon = card.querySelector('.ti-circle-check-filled, .ti-circle');
+      if (icon) {
+        icon.classList.remove('ti-circle-check-filled');
+        icon.classList.add('ti-circle');
+        icon.style.color = '#B0C4D8';
+      }
+    });
+    el.classList.add('selected');
+    const icon = el.querySelector('.ti-circle');
+    if (icon) {
+      icon.classList.remove('ti-circle');
+      icon.classList.add('ti-circle-check-filled');
+      icon.style.color = '#6FAEDD';
+    }
+  }
+
+  // 支付失败页 - 选择替代支付方式
+  function selectAlternativePay(el) {
+    const allOptions = el.parentElement.querySelectorAll('[onclick]');
+    allOptions.forEach(opt => {
+      const c = opt.querySelector('div');
+      if (c && !c.querySelector('.ti-x')) {
+        c.style.border = '1.5px solid #B0C4D8';
+        c.innerHTML = '';
+      }
+    });
+    const circle = el.querySelector('div');
+    circle.style.border = '2px solid #6FAEDD';
+    circle.innerHTML = '<div style="width: 8px; height: 8px; border-radius: 50%; background: #6FAEDD;"></div>';
+  }
+
+  // 多店切换勾选
+  function toggleStore(el) {
+    const icon = el.querySelector('i');
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+      icon.classList.remove('ti-square-check-filled');
+      icon.classList.add('ti-square');
+      icon.style.color = '#B0C4D8';
+    } else {
+      el.classList.add('selected');
+      icon.classList.remove('ti-square');
+      icon.classList.add('ti-square-check-filled');
+      icon.style.color = '#6FAEDD';
+    }
+    // 更新选中数
+    const selected = document.querySelectorAll('#m2-select-stores .store-card.selected').length;
+    document.getElementById('selected-count').textContent = selected;
+    document.getElementById('confirm-count').textContent = selected;
+  }
+
+  // 扩展 openModal 函数 - 增加店铺搜索
+  const originalOpenModal = openModal;
+  openModal = function(type) {
+    if (type === 'search-store') {
+      const modal = document.getElementById('modal');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = `
+        <h3 style="font-size: 16px; font-weight: 500; color: #2C5A8E; margin-bottom: 14px;">手动搜索店铺</h3>
+        <div class="form-input" style="margin-bottom: 14px;">
+          <label>店铺名</label>
+          <input type="text" id="search-keyword" placeholder="输入店铺名称..." autofocus>
+        </div>
+        <p style="font-size: 11px; color: #7AA5CC; margin-bottom: 10px;">热门搜索</p>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px;">
+          <span class="tag" onclick="quickSearch('花语茶饮')">花语茶饮</span>
+          <span class="tag" onclick="quickSearch('星巴克')">星巴克</span>
+          <span class="tag" onclick="quickSearch('喜茶')">喜茶</span>
+          <span class="tag" onclick="quickSearch('瑞幸')">瑞幸</span>
+        </div>
+        <button class="btn-primary" onclick="performSearch()">搜索 ↗</button>
+      `;
+      modal.classList.add('show');
+    } else {
+      originalOpenModal(type);
+    }
+  };
+
+  function quickSearch(name) {
+    document.getElementById('search-keyword').value = name;
+    performSearch();
+  }
+
+  function performSearch() {
+    const keyword = document.getElementById('search-keyword').value;
+    if (keyword) {
+      showToast('找到 "' + keyword + '"');
+      setTimeout(() => {
+        closeModal();
+        goToScreen('s2-detect');
+      }, 800);
+    } else {
+      showToast('请输入店铺名');
+    }
+  }
+
+  // 更新时间
+  function updateTime() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const timeEl = document.getElementById('time');
+    if (timeEl) timeEl.textContent = `${h}:${m}`;
+  }
+  updateTime();
+  setInterval(updateTime, 60000);
+</script>
+
+</body>
+</html>
